@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#002D62">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ADF — Pointage Hebdomadaire</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bleu: #002D62;
+  --bleu2: #0a4080;
+  --gris-fond: #f0f3f8;
+  --gris-border: #d8e0ee;
+  --gris-label: #6b7fa3;
+  --texte: #0d1e3a;
+  --vert: #16a34a;
+  --rouge: #dc2626;
+  --orange: #f59e0b;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 2px 12px rgba(0,45,98,0.10);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; font-family: 'Barlow', sans-serif; background: var(--bleu); overflow: hidden; }
+#app { width: 100%; height: 100%; position: relative; overflow: hidden; }
+
+.screen { position: absolute; inset: 0; display: none; flex-direction: column; }
+.screen.active { display: flex; animation: fadeIn .22s ease both; }
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+@keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+@keyframes slideIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+/* ═══ SCREEN 1 — ACCUEIL ═══ */
+#screen1 { background: var(--bleu); align-items: center; justify-content: center; }
+.s1-content { display:flex; flex-direction:column; align-items:center; gap:24px; padding:40px 28px; animation:fadeUp .6s ease both; width:100%; max-width:480px; }
+.logo-row { display:flex; align-items:center; gap:16px; }
+.logo-groupe { font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:700; letter-spacing:.25em; color:white; opacity:.8; }
+.logo-adf { font-family:'Barlow Condensed',sans-serif; font-size:54px; font-weight:800; color:white; letter-spacing:.04em; line-height:1; }
+.logo-tagline { font-size:9px; font-weight:600; letter-spacing:.16em; color:white; opacity:.5; margin-top:2px; }
+.s1-divider { width:40px; height:1px; background:rgba(255,255,255,.2); }
+.s1-title { font-family:'Barlow Condensed',sans-serif; font-size:17px; font-weight:700; letter-spacing:.12em; color:white; opacity:.9; text-align:center; }
+.s1-subtitle { font-size:11px; color:rgba(255,255,255,.45); letter-spacing:.08em; font-weight:500; text-align:center; margin-top:-14px; }
+.btn-start { width:78px; height:78px; background:white; border-radius:50%; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 8px rgba(255,255,255,.1),0 0 0 16px rgba(255,255,255,.05); margin-top:4px; transition:transform .15s; }
+.btn-start:active { transform:scale(.92); }
+.s1-cta { font-size:10px; font-weight:600; letter-spacing:.14em; color:white; opacity:.4; margin-top:-10px; }
+
+/* ═══ HEADERS ═══ */
+.s-header { background:var(--bleu); padding:13px 16px 14px; flex-shrink:0; }
+.header-row { display:flex; align-items:center; gap:10px; }
+.btn-back { width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,.15); border:none; color:white; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:background .15s; }
+.btn-back:active { background:rgba(255,255,255,.28); }
+.header-title { font-family:'Barlow Condensed',sans-serif; font-size:16px; font-weight:700; letter-spacing:.08em; color:white; flex:1; }
+.header-meta { font-size:10px; color:rgba(255,255,255,.5); font-weight:500; margin-top:2px; }
+
+/* ═══ BODY ═══ */
+/* s-body défini dans Responsive section */
+.form-card { background:#fff; border-radius:var(--radius); padding:14px 16px; box-shadow:var(--shadow); border:.5px solid var(--gris-border); }
+.field-label { font-size:10px; font-weight:700; letter-spacing:.1em; color:var(--gris-label); margin-bottom:6px; display:block; }
+.field-input { width:100%; padding:11px 14px; border:1.5px solid var(--gris-border); border-radius:var(--radius-sm); font-family:'Barlow',sans-serif; font-size:15px; font-weight:500; color:var(--texte); background:#f8fafd; -webkit-appearance:none; appearance:none; transition:border-color .15s; outline:none; }
+.field-input:focus { border-color:var(--bleu); background:white; }
+select.field-input { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7fa3' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; padding-right:36px; cursor:pointer; }
+.field-input::placeholder { color:#b0bdd4; }
+.field-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.field-wrap { display:flex; flex-direction:column; gap:4px; }
+
+/* Segments */
+.seg-group { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:4px; }
+.seg-option { padding:11px 8px; border-radius:var(--radius-sm); border:1.5px solid var(--gris-border); background:#f8fafd; font-family:'Barlow',sans-serif; font-size:12px; font-weight:600; color:var(--gris-label); cursor:pointer; text-align:center; transition:all .15s; }
+.seg-option.active { background:var(--bleu); color:white; border-color:var(--bleu); }
+.seg-option:active { transform:scale(.97); }
+.seg-contrat-group { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:4px; }
+.seg-contrat { padding:10px 8px; border-radius:var(--radius-sm); border:1.5px solid var(--gris-border); background:#f8fafd; font-family:'Barlow',sans-serif; font-size:12px; font-weight:700; color:var(--gris-label); cursor:pointer; text-align:center; transition:all .15s; letter-spacing:.04em; }
+.seg-contrat.sel-contrat { background:var(--bleu); color:white; border-color:var(--bleu); }
+.seg-contrat.sel-hc { background:var(--rouge); color:white; border-color:var(--rouge); }
+.seg-contrat:active { transform:scale(.97); }
+
+/* Buttons */
+.btn-primary { width:100%; padding:15px; background:var(--bleu); color:white; border:none; border-radius:var(--radius); font-family:'Barlow Condensed',sans-serif; font-size:16px; font-weight:700; letter-spacing:.1em; cursor:pointer; transition:all .15s; box-shadow:0 4px 16px rgba(0,45,98,.25); display:flex; align-items:center; justify-content:center; gap:8px; }
+.btn-primary:active { transform:scale(.98); }
+.btn-primary:disabled { background:#c0cce0; box-shadow:none; cursor:not-allowed; }
+.btn-orange { background:#ea580c; box-shadow:0 4px 16px rgba(234,88,12,.3); }
+.btn-vert { background:var(--vert); box-shadow:0 4px 16px rgba(22,163,74,.3); }
+
+/* ═══ SCREEN 3 — SAISIE JOURNÉE ═══ */
+.prod-header { background:var(--bleu); padding:11px 15px 13px; flex-shrink:0; }
+.prod-header-row { display:flex; align-items:center; gap:10px; }
+.prod-header-info { flex:1; min-width:0; }
+.prod-title { font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:700; letter-spacing:.07em; color:white; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.prod-meta { font-size:10px; color:rgba(255,255,255,.5); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mission-badge { padding:4px 10px; border-radius:20px; font-size:10px; font-weight:700; letter-spacing:.05em; flex-shrink:0; }
+.badge-normale { background:rgba(22,163,74,.2); color:#86efac; }
+.badge-astreinte { background:rgba(245,158,11,.2); color:#fcd34d; }
+
+.interventions-container { flex:1; overflow-y:scroll; padding:11px 11px 100px; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; gap:10px; min-height:0; scrollbar-width:thin; scrollbar-color:rgba(0,45,98,.3) transparent; }
+
+/* Cards */
+.intervention-card { background:white; border-radius:var(--radius); border:.5px solid var(--gris-border); box-shadow:var(--shadow); overflow:hidden; animation:slideIn .22s ease both; }
+.card-header { background:var(--bleu); padding:9px 14px; display:flex; align-items:center; justify-content:space-between; }
+.card-num { font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:700; letter-spacing:.1em; color:white; }
+.card-client-badge { font-size:10px; color:rgba(255,255,255,.65); font-weight:600; letter-spacing:.04em; }
+.card-delete { width:26px; height:26px; border-radius:50%; background:rgba(255,255,255,.15); border:none; color:white; font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.card-delete:active { transform:scale(.9); }
+.card-body { padding:12px 14px; display:flex; flex-direction:column; gap:10px; }
+
+/* Astreinte */
+.astreinte-section { background:#fffbeb; border:1px solid #fde68a; border-radius:var(--radius-sm); padding:10px 12px; display:flex; flex-direction:column; gap:10px; }
+.astreinte-tag { font-size:9px; font-weight:700; letter-spacing:.1em; color:#92400e; opacity:.8; }
+
+/* Fin lendemain */
+.fin-lendemain { display:inline-flex; align-items:center; gap:4px; background:#fef3c7; color:#92400e; font-size:10px; font-weight:700; padding:3px 8px; border-radius:10px; border:1px solid #fde68a; margin-top:4px; }
+
+/* Arrondi badge */
+.arrondi-badge { display:inline-flex; align-items:center; gap:4px; background:#eff6ff; color:#1d4ed8; font-size:10px; font-weight:600; padding:3px 8px; border-radius:10px; border:1px solid #bfdbfe; margin-top:4px; }
+
+/* Textarea */
+.textarea-field { width:100%; padding:10px 38px 10px 12px; border:1.5px solid var(--gris-border); border-radius:var(--radius-sm); font-family:'Barlow',sans-serif; font-size:14px; color:var(--texte); background:#f8fafd; resize:none; min-height:68px; outline:none; transition:border-color .15s; }
+.textarea-field:focus { border-color:var(--bleu); background:white; }
+.textarea-wrap { position:relative; }
+.mic-btn { position:absolute; right:8px; bottom:8px; width:26px; height:26px; border-radius:50%; background:var(--bleu); border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; opacity:.6; }
+.mic-btn:active { opacity:1; }
+
+/* Bottom bar */
+.bottom-bar { position:absolute; bottom:0; left:0; right:0; background:white; border-top:.5px solid var(--gris-border); padding:10px 12px; padding-bottom:calc(10px + env(safe-area-inset-bottom)); display:flex; align-items:center; gap:8px; box-shadow:0 -4px 20px rgba(0,45,98,.10); z-index:10; }
+.btn-add { width:48px; height:48px; border-radius:50%; background:white; border:2px solid var(--bleu); color:var(--bleu); font-size:24px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all .15s; font-weight:300; }
+.btn-add:active { transform:scale(.9); }
+.btn-terminer { flex:1; padding:13px 8px; background:#ea580c; color:white; border:none; border-radius:var(--radius); font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:700; letter-spacing:.07em; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; transition:all .15s; }
+.btn-terminer:active { transform:scale(.97); }
+.btn-terminer:disabled { background:#c0cce0; cursor:not-allowed; }
+
+/* ═══ SCREEN 4 — RÉCAP SEMAINE ═══ */
+#screen4 { background:var(--gris-fond); }
+.week-header { background:var(--bleu); padding:13px 16px 15px; flex-shrink:0; }
+.week-body { flex:1; overflow-y:scroll; padding:12px; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; gap:10px; min-height:0; scrollbar-width:thin; scrollbar-color:rgba(0,45,98,.25) transparent; }
+
+/* Day summary cards */
+.day-card { background:white; border-radius:var(--radius); border:.5px solid var(--gris-border); box-shadow:var(--shadow); overflow:hidden; }
+.day-card-header { background:var(--bleu2); padding:10px 14px; display:flex; align-items:center; justify-content:space-between; }
+.day-card-title { font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:700; letter-spacing:.08em; color:white; }
+.day-card-meta { font-size:10px; color:rgba(255,255,255,.6); font-weight:500; }
+.day-card-body { padding:10px 14px; display:flex; flex-direction:column; gap:6px; }
+.day-interv-row { display:flex; align-items:center; justify-content:space-between; padding:5px 0; border-bottom:.5px solid var(--gris-border); font-size:13px; }
+.day-interv-row:last-child { border-bottom:none; }
+.day-site { font-weight:600; color:var(--texte); }
+.day-client { font-size:11px; color:var(--gris-label); margin-top:1px; }
+.day-hours { font-size:12px; color:var(--gris-label); text-align:right; flex-shrink:0; margin-left:8px; }
+.day-contrat-badge { font-size:10px; font-weight:700; padding:2px 7px; border-radius:8px; }
+.badge-c { background:#e0f2fe; color:#0369a1; }
+.badge-hc { background:#fee2e2; color:#991b1b; }
+
+/* Empty state */
+.empty-week { display:flex; flex-direction:column; align-items:center; gap:12px; padding:40px 20px; text-align:center; }
+.empty-icon { width:56px; height:56px; border-radius:50%; background:#eef2fb; display:flex; align-items:center; justify-content:center; }
+.empty-text { font-size:14px; color:var(--gris-label); font-weight:500; }
+
+/* Add day banner */
+.add-day-banner { background:white; border-radius:var(--radius); border:2px dashed var(--gris-border); padding:16px; display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; transition:all .15s; }
+.add-day-banner:active { background:#f8fafd; }
+.add-day-text { font-family:'Barlow Condensed',sans-serif; font-size:15px; font-weight:700; letter-spacing:.08em; color:var(--bleu); }
+
+/* Bottom send bar */
+.send-bar { position:absolute; bottom:0; left:0; right:0; background:white; border-top:.5px solid var(--gris-border); padding:10px 14px; padding-bottom:calc(10px + env(safe-area-inset-bottom)); box-shadow:0 -4px 20px rgba(0,45,98,.10); z-index:10; }
+
+/* ═══ SCREEN 5 — CONFIRMATION ═══ */
+#screen5 { background:var(--bleu); align-items:center; justify-content:center; }
+.confirm-content { display:flex; flex-direction:column; align-items:center; gap:20px; padding:40px 28px; text-align:center; animation:fadeUp .5s ease both; width:100%; max-width:400px; }
+.confirm-icon { width:76px; height:76px; background:#22c55e; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 12px rgba(34,197,94,.15),0 0 0 24px rgba(34,197,94,.07); }
+.confirm-title { font-family:'Barlow Condensed',sans-serif; font-size:26px; font-weight:800; letter-spacing:.06em; color:white; }
+.confirm-sub { font-size:13px; color:rgba(255,255,255,.6); line-height:1.6; max-width:260px; }
+.confirm-summary { background:rgba(255,255,255,.08); border-radius:var(--radius); padding:14px 18px; width:100%; text-align:left; border:.5px solid rgba(255,255,255,.15); }
+.confirm-row { display:flex; justify-content:space-between; padding:5px 0; border-bottom:.5px solid rgba(255,255,255,.1); gap:10px; }
+.confirm-row:last-child { border-bottom:none; }
+.confirm-key { font-size:11px; color:rgba(255,255,255,.45); font-weight:500; flex-shrink:0; }
+.confirm-val { font-size:11px; color:rgba(255,255,255,.9); font-weight:600; text-align:right; }
+.btn-restart { padding:14px 32px; background:white; color:var(--bleu); border:none; border-radius:var(--radius); font-family:'Barlow Condensed',sans-serif; font-size:15px; font-weight:700; letter-spacing:.1em; cursor:pointer; }
+.btn-restart:active { transform:scale(.97); }
+
+/* Toast */
+.toast { position:fixed; bottom:90px; left:50%; transform:translateX(-50%) translateY(10px); background:rgba(13,30,58,.92); color:white; padding:10px 20px; border-radius:24px; font-size:13px; font-weight:500; opacity:0; transition:all .3s; pointer-events:none; z-index:1000; white-space:nowrap; max-width:90vw; text-align:center; }
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* Responsive */
+@media(min-width:600px) {
+  .s-body, .week-body { padding:18px; max-width:600px; margin:0 auto; width:100%; }
+  .interventions-container { padding:14px 18px 100px; max-width:660px; margin:0 auto; width:100%; }
+  .bottom-bar, .send-bar { max-width:660px; left:50%; transform:translateX(-50%); border-radius:var(--radius) var(--radius) 0 0; }
+}
+@media(min-width:1024px) {
+  .s-body, .week-body { max-width:700px; }
+  .interventions-container { max-width:760px; }
+}
+#screen3 { background: var(--gris-fond); }
+.s-body { flex:1; overflow-y:scroll; padding:14px; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; gap:12px; min-height:0; scrollbar-width:thin; scrollbar-color:rgba(0,45,98,.25) transparent; }
+.week-body-scroll { flex:1; overflow-y:scroll; min-height:0; scrollbar-width:thin; scrollbar-color:rgba(0,45,98,.25) transparent; }
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:rgba(0,45,98,.25); border-radius:4px; }
+.interventions-container::-webkit-scrollbar { width:5px; }
+.interventions-container::-webkit-scrollbar-thumb { background:rgba(0,45,98,.3); border-radius:4px; }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ═══ SCREEN 1 — ACCUEIL ═══ -->
+<div class="screen active" id="screen1">
+  <div class="s1-content">
+    <div class="logo-row">
+      <svg width="68" height="68" viewBox="0 0 70 70" fill="none">
+        <rect x="2" y="2" width="28" height="28" rx="5" fill="white"/>
+        <rect x="40" y="2" width="28" height="28" rx="5" fill="white"/>
+        <rect x="2" y="40" width="28" height="28" rx="5" fill="white"/>
+        <rect x="40" y="40" width="28" height="28" rx="5" fill="white"/>
+        <circle cx="35" cy="35" r="9" fill="#002D62"/>
+        <rect x="31.5" y="27" width="7" height="13" rx="3.5" fill="white"/>
+      </svg>
+      <div>
+        <div class="logo-groupe">GROUPE</div>
+        <div class="logo-adf">ADF</div>
+        <div class="logo-tagline">SMART INDUSTRIAL SOLUTIONS</div>
+      </div>
+    </div>
+    <div class="s1-divider"></div>
+    <div class="s1-title">POINTAGE HEBDOMADAIRE</div>
+    <div class="s1-subtitle">TECHNICIENS ITINÉRANTS</div>
+    <button class="btn-start" onclick="goTo(1,2)">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><polygon points="7,3 19,11 7,19" fill="#002D62"/></svg>
+    </button>
+    <div class="s1-cta">COMMENCER MA SEMAINE</div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN 2 — CONFIGURATION TECHNICIEN ═══ -->
+<div class="screen" id="screen2">
+  <div class="s-header">
+    <div class="header-row">
+      <button class="btn-back" onclick="goTo(2,1)">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div>
+        <div class="header-title">CONFIGURATION</div>
+        <div class="header-meta">Informations du technicien</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-body">
+
+    <div class="form-card">
+      <label class="field-label">TECHNICIEN</label>
+      <select class="field-input" id="sel_tech">
+        <option value="">Sélectionner...</option>
+        <option>ERIC</option><option>GAEL</option><option>GUILLO</option>
+        <option>JONATHAN</option><option>JULIEN</option><option>KEVIN</option>
+        <option>LEONZ</option><option>SERAPHIN</option><option>STEPHANE</option>
+        <option>STEVEN</option><option>YOANN</option>
+      </select>
+    </div>
+
+    <div class="form-card">
+      <label class="field-label">SEMAINE DU (lundi)</label>
+      <input type="date" class="field-input" id="sel_semaine">
+    </div>
+
+    <button class="btn-primary" id="btn_config_ok" onclick="goToRecap()" disabled>
+      COMMENCER LA SAISIE
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ═══ SCREEN 3 — SAISIE JOURNÉE ═══ -->
+<div class="screen" id="screen3">
+  <div class="prod-header">
+    <div class="prod-header-row">
+      <button class="btn-back" onclick="goTo(3,4)">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="prod-header-info">
+        <div class="prod-title" id="prod_title">JOURNÉE</div>
+        <div class="prod-meta" id="prod_meta">—</div>
+      </div>
+      <span class="mission-badge badge-normale" id="mission_badge">NORMALE</span>
+    </div>
+  </div>
+  <div class="interventions-container" id="interventions_list"></div>
+  <div class="bottom-bar">
+    <button class="btn-add" onclick="addIntervention()" title="Ajouter un site">+</button>
+    <button class="btn-terminer" id="btn_terminer" onclick="terminerJournee()">
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M2 7.5l4 4 7-7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      TERMINER MA JOURNÉE
+    </button>
+  </div>
+</div>
+
+<!-- ═══ SCREEN 4 — RÉCAP SEMAINE ═══ -->
+<div class="screen" id="screen4">
+  <div class="week-header s-header">
+    <div class="header-row">
+      <button class="btn-back" onclick="goTo(4,2)">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div>
+        <div class="header-title">MA SEMAINE</div>
+        <div class="header-meta" id="week_header_meta">Semaine en cours</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="week-body" id="week_body" style="padding-bottom:90px;"></div>
+
+  <div class="send-bar">
+    <button class="btn-primary btn-vert" id="btn_envoyer" onclick="envoyerSemaine()" disabled>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 8l12-6-6 12-2-5z" fill="white"/></svg>
+      ENVOYER MA SEMAINE
+    </button>
+  </div>
+</div>
+
+<!-- ═══ SCREEN 5 — CONFIRMATION ═══ -->
+<div class="screen" id="screen5">
+  <div class="confirm-content">
+    <div class="confirm-icon">
+      <svg width="38" height="38" viewBox="0 0 38 38" fill="none"><path d="M7 19l7 7 17-17" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="confirm-title">SEMAINE ENVOYÉE</div>
+    <div class="confirm-sub">Votre pointage hebdomadaire a été enregistré avec succès.</div>
+    <div class="confirm-summary" id="confirm_summary"></div>
+    <button class="btn-restart" onclick="restart()">NOUVELLE SEMAINE</button>
+  </div>
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ▼ COLLE TON URL APPS SCRIPT ICI ▼
+const APPS_SCRIPT_URL = 'COLLER_URL_ICI';
+
+// ═══════════════════════════════════════════
+// DONNÉES DE RÉFÉRENCE — Sites triés alphabétiquement
+// ═══════════════════════════════════════════
+const SITES_DATA = [
+  { site: 'Aubervillier Ext.', client: 'TOTAL' },
+  { site: 'Aubervillier Int.', client: 'TOTAL' },
+  { site: 'Brie', client: 'KEOLIS' },
+  { site: 'Cesson', client: 'TRANSDEV' },
+  { site: 'Chelles', client: 'KEOLIS' },
+  { site: 'Combs-la-Ville', client: 'TRANSDEV' },
+  { site: 'Compiegne', client: 'TOTAL' },
+  { site: 'Conflans', client: 'SAVAC' },
+  { site: 'Coulommiers', client: 'TRANSDEV' },
+  { site: 'Créteil', client: 'RATP' },
+  { site: 'Domont', client: 'TRANSDEV' },
+  { site: 'Ecquevilly', client: 'KEOLIS' },
+  { site: 'Gennevilliers', client: 'TOTAL' },
+  { site: 'Houdan', client: 'TRANSDEV' },
+  { site: 'Lagny', client: 'TRANSDEV' },
+  { site: 'Limeil', client: 'TRANSDEV' },
+  { site: 'Lizy', client: 'TRANSDEV' },
+  { site: 'Marechal Leclerc', client: 'TOTAL' },
+  { site: 'Montereau', client: 'SAVAC' },
+  { site: 'Montlhéry', client: 'TRANSDEV' },
+  { site: 'Plaisir', client: 'TRANSDEV' },
+  { site: 'Poincy', client: 'TRANSDEV' },
+  { site: 'Rambouillet', client: 'TRANSDEV' },
+  { site: 'Reau Galande', client: 'TOTAL' },
+  { site: 'Rosny', client: 'SAVAC' },
+  { site: 'St-Arnoult', client: 'TRANSDEV' },
+  { site: 'St-Fargeau', client: 'TRANSDEV' },
+  { site: 'St-Geneviève', client: 'TRANSDEV' },
+  { site: 'Total', client: 'TOTAL' },
+  { site: 'Tremblay', client: 'TRANSDEV' },
+  { site: 'Vaux-le-pénil', client: 'TRANSDEV' },
+  { site: 'Villepinte', client: 'TRANSDEV' },
+  { site: 'Vulaines', client: 'TRANSDEV' },
+];
+
+const JOURS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let state = {
+  tech: '', binome: '', semaine: '',
+  mission: 'Normale',
+  semaineDays: [],      // journées validées [{date, mission, binome, interventions:[]}]
+  currentDay: null,     // journée en cours de saisie
+  currentDayIndex: -1,
+};
+let counter = 0;
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  // Calcul du lundi de la semaine courante
+  const today = new Date();
+  const day = today.getDay();
+  const diff = (day === 0) ? -6 : 1 - day;
+  const monday = new Date(today);
+  monday.setDate(today.getDate() + diff);
+  const yyyy = monday.getFullYear();
+  const mm = String(monday.getMonth()+1).padStart(2,'0');
+  const dd = String(monday.getDate()).padStart(2,'0');
+  document.getElementById('sel_semaine').value = `${yyyy}-${mm}-${dd}`;
+  state.semaine = `${dd}/${mm}/${yyyy}`;
+
+  document.getElementById('sel_tech').addEventListener('change', e => { state.tech = e.target.value; updateBtnConfig(); });
+  document.getElementById('sel_semaine').addEventListener('change', e => {
+    const [y,m,d] = e.target.value.split('-');
+    state.semaine = `${d}/${m}/${y}`;
+  });
+});
+
+function updateBtnConfig() {
+  document.getElementById('btn_config_ok').disabled = !state.tech;
+}
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+function goTo(from, to) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen' + to).classList.add('active');
+}
+
+// ═══════════════════════════════════════════
+// SCREEN 4 — RÉCAP SEMAINE
+// ═══════════════════════════════════════════
+function getISOWeekNumber(dateStr) {
+  // dateStr = 'dd/mm/yyyy'
+  const [d, m, y] = dateStr.split('/').map(Number);
+  const date = new Date(y, m - 1, d);
+  const jan4 = new Date(y, 0, 4);
+  const startOfWeek1 = new Date(jan4);
+  startOfWeek1.setDate(jan4.getDate() - ((jan4.getDay() + 6) % 7));
+  const diff = date - startOfWeek1;
+  return Math.floor(diff / (7 * 24 * 3600 * 1000)) + 1;
+}
+
+function goToRecap() {
+  const numSem = getISOWeekNumber(state.semaine);
+  document.getElementById('week_header_meta').textContent = state.tech + ' — Semaine ' + numSem + ' — du ' + state.semaine;
+  renderWeek();
+  goTo(2, 4);
+}
+
+function renderWeek() {
+  const body = document.getElementById('week_body');
+  body.innerHTML = '';
+
+  if(state.semaineDays.length === 0) {
+    body.innerHTML = `
+      <div class="empty-week">
+        <div class="empty-icon">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><rect x="3" y="5" width="20" height="18" rx="3" stroke="#6b7fa3" stroke-width="1.5"/><path d="M8 3v4M18 3v4M3 11h20" stroke="#6b7fa3" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="empty-text">Aucune journée saisie.<br>Ajoutez votre première journée.</div>
+      </div>`;
+  } else {
+    state.semaineDays.forEach((day, idx) => {
+      const card = document.createElement('div');
+      card.className = 'day-card';
+      const nbSites = day.interventions.length;
+      card.innerHTML = `
+        <div class="day-card-header">
+          <div>
+            <div class="day-card-title">${day.jourLabel} ${day.date}</div>
+            <div class="day-card-meta">${day.mission} — ${nbSites} intervention(s)</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button onclick="modifierJournee(${idx})" style="background:rgba(255,255,255,.15);border:none;color:white;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:11px;font-weight:600;font-family:Barlow,sans-serif;letter-spacing:.04em;">✏ MODIFIER</button>
+            <button onclick="supprimerJournee(${idx})" style="background:rgba(220,38,38,.3);border:none;color:white;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:11px;font-weight:600;font-family:Barlow,sans-serif;">✕</button>
+          </div>
+        </div>
+        <div class="day-card-body">
+          ${day.interventions.map(inv => `
+            <div class="day-interv-row">
+              <div>
+                <div class="day-site">${inv.site}</div>
+                <div class="day-client">${inv.client}${inv.binome ? ' · avec ' + inv.binome : ''}</div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">
+                <div class="day-hours">${inv.heureDebut || inv.heureAppel || '—'} → ${inv.heureFin}${inv.finLendemain ? ' <span style="color:#92400e;">+1</span>' : ''}</div>
+                <span class="day-contrat-badge ${inv.contrat === 'CONTRAT' ? 'badge-c' : 'badge-hc'}">${inv.contrat}</span>
+              </div>
+            </div>`).join('')}
+        </div>`;
+      body.appendChild(card);
+    });
+  }
+
+  // Bouton ajouter journée
+  const nextJourIdx = state.semaineDays.length;
+  if(nextJourIdx < 5) {
+    const addBanner = document.createElement('div');
+    addBanner.className = 'add-day-banner';
+    addBanner.innerHTML = `
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="#002D62" stroke-width="1.5"/><path d="M10 6v8M6 10h8" stroke="#002D62" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span class="add-day-text">AJOUTER ${JOURS[nextJourIdx].toUpperCase()}</span>`;
+    addBanner.onclick = () => ouvrirJournee(nextJourIdx);
+    body.appendChild(addBanner);
+  }
+
+  // Activer bouton envoyer
+  document.getElementById('btn_envoyer').disabled = state.semaineDays.length === 0;
+}
+
+function ouvrirJournee(jourIdx) {
+  const lundi = state.semaine.split('/');
+  const lundDate = new Date(lundi[2], lundi[1]-1, parseInt(lundi[0]) + jourIdx);
+  const dd = String(lundDate.getDate()).padStart(2,'0');
+  const mm = String(lundDate.getMonth()+1).padStart(2,'0');
+  const yyyy = lundDate.getFullYear();
+  const dateStr = `${dd}/${mm}/${yyyy}`;
+
+  state.currentDay = {
+    jourLabel: JOURS[jourIdx],
+    date: dateStr,
+    mission: 'Normale',
+    binome: state.binome,
+    interventions: []
+  };
+  state.currentDayIndex = jourIdx;
+  counter = 0;
+
+  // Mettre à jour l'UI screen3
+  document.getElementById('prod_title').textContent = JOURS[jourIdx].toUpperCase() + ' ' + dateStr;
+  document.getElementById('prod_meta').textContent = state.tech + (state.binome ? ' + ' + state.binome : '');
+  document.getElementById('mission_badge').textContent = 'NORMALE';
+  document.getElementById('mission_badge').className = 'mission-badge badge-normale';
+  document.getElementById('interventions_list').innerHTML = '';
+
+  goTo(4, 3);
+  requestAnimationFrame(() => requestAnimationFrame(() => addIntervention()));
+}
+
+function renderMissionToggle() {
+  // Injecter le toggle mission dans le header screen3 si pas déjà présent
+  let existing = document.getElementById('mission_toggle_bar');
+  if(!existing) {
+    existing = document.createElement('div');
+    existing.id = 'mission_toggle_bar';
+    existing.style.cssText = 'display:flex;gap:6px;padding:0 16px 10px;';
+    existing.innerHTML = `
+      <button id="mt_normale" onclick="setCurrentMission('Normale')" style="flex:1;padding:7px;border-radius:8px;border:1.5px solid rgba(255,255,255,.3);background:white;color:#002D62;font-family:Barlow,sans-serif;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:.04em;">JOURNÉE NORMALE</button>
+      <button id="mt_astreinte" onclick="setCurrentMission('Astreinte')" style="flex:1;padding:7px;border-radius:8px;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:rgba(255,255,255,.7);font-family:Barlow,sans-serif;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:.04em;">ASTREINTE</button>`;
+    document.querySelector('.prod-header').appendChild(existing);
+  }
+  updateMissionToggleUI();
+}
+
+function setCurrentMission(m) {
+  if(!state.currentDay) return;
+  state.currentDay.mission = m;
+  document.getElementById('mission_badge').textContent = m === 'Astreinte' ? 'ASTREINTE' : 'NORMALE';
+  document.getElementById('mission_badge').className = 'mission-badge ' + (m === 'Astreinte' ? 'badge-astreinte' : 'badge-normale');
+  updateMissionToggleUI();
+  // Reconstruire les cartes avec nouveaux champs
+  const ids = state.currentDay.interventions.map(i => i.id);
+  document.getElementById('interventions_list').innerHTML = '';
+  ids.forEach(id => renderCard(id));
+}
+
+function updateMissionToggleUI() {
+  const m = state.currentDay ? state.currentDay.mission : 'Normale';
+  const btn_n = document.getElementById('mt_normale');
+  const btn_a = document.getElementById('mt_astreinte');
+  if(!btn_n || !btn_a) return;
+  if(m === 'Normale') {
+    btn_n.style.cssText = 'flex:1;padding:7px;border-radius:8px;border:1.5px solid white;background:white;color:#002D62;font-family:Barlow,sans-serif;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:.04em;';
+    btn_a.style.cssText = 'flex:1;padding:7px;border-radius:8px;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:rgba(255,255,255,.7);font-family:Barlow,sans-serif;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:.04em;';
+  } else {
+    btn_n.style.cssText = 'flex:1;padding:7px;border-radius:8px;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:rgba(255,255,255,.7);font-family:Barlow,sans-serif;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:.04em;';
+    btn_a.style.cssText = 'flex:1;padding:7px;border-radius:8px;border:1.5px solid #fde68a;background:rgba(245,158,11,.25);color:#fde68a;font-family:Barlow,sans-serif;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:.04em;';
+  }
+}
+
+function supprimerJournee(idx) {
+  state.semaineDays.splice(idx, 1);
+  renderWeek();
+}
+
+function modifierJournee(idx) {
+  const day = state.semaineDays[idx];
+  const jourIdx = JOURS.indexOf(day.jourLabel);
+  // Recharger la journée existante dans state.currentDay
+  state.currentDay = JSON.parse(JSON.stringify(day)); // deep copy
+  state.currentDayIndex = jourIdx;
+  // Restaurer les IDs counter au max existant
+  counter = Math.max(0, ...state.currentDay.interventions.map(i => i.id));
+  // UI
+  document.getElementById('prod_title').textContent = day.jourLabel.toUpperCase() + ' ' + day.date;
+  document.getElementById('prod_meta').textContent = state.tech + (state.binome ? ' + ' + state.binome : '');
+  document.getElementById('mission_badge').textContent = day.mission === 'Astreinte' ? 'ASTREINTE' : 'NORMALE';
+  document.getElementById('mission_badge').className = 'mission-badge ' + (day.mission === 'Astreinte' ? 'badge-astreinte' : 'badge-normale');
+  document.getElementById('interventions_list').innerHTML = '';
+  // Re-rendre toutes les cartes existantes
+  state.currentDay.interventions.forEach(inv => renderCard(inv.id));
+  goTo(4, 3);
+}
+
+// ═══════════════════════════════════════════
+// SCREEN 3 — SAISIE INTERVENTIONS
+// ═══════════════════════════════════════════
+function addIntervention() {
+  counter++;
+  const id = counter;
+  state.currentDay.interventions.push({ id, site:'', client:'', binome:'', mission:'Normale', heureDebut:'', heureFin:'', heureFin_raw:'', contrat:'', heureAppel:'', heureArrivee:'', description:'', finLendemain:false, arrondi:false });
+  renderCard(id);
+  setTimeout(() => {
+    const el = document.getElementById('card_' + id);
+    if(el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+  }, 120);
+}
+
+function buildSiteOptions(selectedSite) {
+  return '<option value="">Sélectionner un site...</option>' +
+    SITES_DATA.map(s => `<option value="${s.site}" data-client="${s.client}"${s.site === selectedSite ? ' selected' : ''}>${s.site} — ${s.client}</option>`).join('');
+}
+
+function renderCard(id) {
+  const list = document.getElementById('interventions_list');
+  const idx = state.currentDay.interventions.findIndex(i => i.id === id);
+  const d = state.currentDay.interventions[idx];
+  const isAstreinte = d.mission === 'Astreinte';
+  const canDelete = state.currentDay.interventions.length > 1;
+  const lendemainBadge = d.finLendemain ? '<span class="fin-lendemain">⚠ Fin le lendemain (J+1)</span>' : '';
+  const arrondi = d.arrondi ? '<span class="arrondi-badge">⏱ Arrondi → ' + d.heureFin + '</span>' : '';
+  const cC = d.contrat === 'CONTRAT' ? ' sel-contrat' : '';
+  const cH = d.contrat === 'HORS CONTRAT' ? ' sel-hc' : '';
+  const mNStyle = !isAstreinte
+    ? 'flex:1;padding:7px;border-radius:8px;border:1.5px solid #002D62;background:#002D62;color:white;font-family:Barlow,sans-serif;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:.04em;'
+    : 'flex:1;padding:7px;border-radius:8px;border:1.5px solid #d8e0ee;background:#f8fafd;color:#6b7fa3;font-family:Barlow,sans-serif;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:.04em;';
+  const mAStyle = isAstreinte
+    ? 'flex:1;padding:7px;border-radius:8px;border:1.5px solid #f59e0b;background:rgba(245,158,11,.1);color:#92400e;font-family:Barlow,sans-serif;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:.04em;'
+    : 'flex:1;padding:7px;border-radius:8px;border:1.5px solid #d8e0ee;background:#f8fafd;color:#6b7fa3;font-family:Barlow,sans-serif;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:.04em;';
+
+  const existing = document.getElementById('card_' + id);
+  const card = existing || document.createElement('div');
+  card.className = 'intervention-card';
+  card.id = 'card_' + id;
+
+  card.innerHTML =
+    '<div class="card-header">' +
+      '<div>' +
+        '<div class="card-num">INTERVENTION N°' + (idx+1) + '</div>' +
+        (d.client ? '<div class="card-client-badge">' + d.client + '</div>' : '') +
+      '</div>' +
+      (canDelete ? '<button class="card-delete" onclick="deleteCard(' + id + ')">✕</button>' : '<div></div>') +
+    '</div>' +
+    '<div class="card-body">' +
+
+      // ── Toggle mission PAR CARTE ──
+      '<div class="field-wrap">' +
+        '<label class="field-label">TYPE D\'INTERVENTION</label>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' +
+          '<button style="' + mNStyle + '" onclick="setCardMission(' + id + ',\'Normale\')">JOURNÉE NORMALE</button>' +
+          '<button style="' + mAStyle + '" onclick="setCardMission(' + id + ',\'Astreinte\')">ASTREINTE</button>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="field-wrap">' +
+        '<label class="field-label">SITE / CLIENT</label>' +
+        '<select class="field-input" onchange="onSiteChange(' + id + ', this)">' + buildSiteOptions(d.site) + '</select>' +
+      '</div>' +
+
+      '<div class="field-wrap">' +
+        '<label class="field-label">ACCOMPAGNÉ PAR (optionnel)</label>' +
+        '<select class="field-input" onchange="updateField(' + id + ',\'binome\',this.value)">' +
+          '<option value="">Seul / Aucun</option>' +
+          ['ERIC','GAEL','GUILLO','JONATHAN','JULIEN','KEVIN','LEONZ','SERAPHIN','STEPHANE','STEVEN','YOANN']
+            .map(t => '<option value="' + t + '"' + (d.binome === t ? ' selected' : '') + '>' + t + '</option>').join('') +
+        '</select>' +
+      '</div>' +
+
+      (isAstreinte ?
+        '<div class="astreinte-section">' +
+          '<div class="astreinte-tag">⚡ INFORMATIONS ASTREINTE</div>' +
+          '<div class="field-row">' +
+            '<div class="field-wrap"><label class="field-label">HEURE D\'APPEL</label>' +
+              '<input type="time" class="field-input" value="' + (d.heureAppel||'') + '" onchange="updateField(' + id + ',\'heureAppel\',this.value)"/></div>' +
+            '<div class="field-wrap"><label class="field-label">HEURE ARRIVÉE</label>' +
+              '<input type="time" class="field-input" value="' + (d.heureArrivee||'') + '" onchange="updateField(' + id + ',\'heureArrivee\',this.value)"/></div>' +
+          '</div>' +
+        '</div>'
+      : '') +
+
+      '<div class="field-wrap">' +
+        '<label class="field-label">CONTRAT</label>' +
+        '<div class="seg-contrat-group">' +
+          '<button class="seg-contrat' + cC + '" onclick="setContrat(' + id + ',\'CONTRAT\',this)">CONTRAT</button>' +
+          '<button class="seg-contrat' + cH + '" onclick="setContrat(' + id + ',\'HORS CONTRAT\',this)">HORS CONTRAT</button>' +
+        '</div>' +
+      '</div>' +
+
+      (isAstreinte ?
+        '<div class="field-wrap">' +
+          '<label class="field-label">HEURE FIN</label>' +
+          '<input type="time" class="field-input" id="fin_' + id + '" value="' + (d.heureFin_raw||'') + '" onchange="onFinChange(' + id + ', this.value)"/>' +
+          lendemainBadge + arrondi +
+        '</div>'
+      :
+        '<div class="field-row">' +
+          '<div class="field-wrap"><label class="field-label">DÉBUT</label>' +
+            '<input type="time" class="field-input" id="debut_' + id + '" value="' + (d.heureDebut||'') + '" onchange="onDebutChange(' + id + ', this.value)"/></div>' +
+          '<div class="field-wrap"><label class="field-label">FIN <span style="font-size:9px;opacity:.6;">(arrondi ¼h)</span></label>' +
+            '<input type="time" class="field-input" id="fin_' + id + '" value="' + (d.heureFin_raw||'') + '" onchange="onFinChange(' + id + ', this.value)"/>' +
+            lendemainBadge + arrondi + '</div>' +
+        '</div>'
+      ) +
+
+      '<div class="field-wrap">' +
+        '<label class="field-label">DESCRIPTION <span style="font-weight:400;opacity:.5;font-size:9px;">— micro clavier disponible</span></label>' +
+        '<div class="textarea-wrap">' +
+          '<textarea class="textarea-field" placeholder="Décrivez l\'intervention..." oninput="updateField(' + id + ',\'description\',this.value)">' + (d.description||'') + '</textarea>' +
+          '<button class="mic-btn" onclick="triggerMic(' + id + ')">' +
+            '<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="4" y="0" width="4" height="7" rx="2" fill="white"/><path d="M2 6c0 2.2 1.8 4 4 4s4-1.8 4-4" stroke="white" stroke-width="1.2" fill="none" stroke-linecap="round"/><line x1="6" y1="10" x2="6" y2="12" stroke="white" stroke-width="1.2" stroke-linecap="round"/></svg>' +
+          '</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+  if(!existing) list.appendChild(card);
+  checkTerminer();
+}
+
+// Site → auto-remplir client
+function onSiteChange(id, sel) {
+  const item = state.currentDay.interventions.find(i => i.id === id);
+  if(!item) return;
+  const opt = sel.options[sel.selectedIndex];
+  item.site = opt.value;
+  item.client = opt.getAttribute('data-client') || '';
+  // Update client badge in card header
+  const card = document.getElementById('card_' + id);
+  if(card) {
+    const badge = card.querySelector('.card-client-badge');
+    if(badge) badge.textContent = item.client;
+    else {
+      const cardNum = card.querySelector('.card-num');
+      if(cardNum && item.client) {
+        const b = document.createElement('div');
+        b.className = 'card-client-badge';
+        b.textContent = item.client;
+        cardNum.parentElement.appendChild(b);
+      }
+    }
+  }
+  checkTerminer();
+}
+
+// Arrondi au quart d'heure supérieur
+function arrondirQuartHeure(timeStr) {
+  if(!timeStr) return { arrondie: '', changed: false };
+  const [h, m] = timeStr.split(':').map(Number);
+  const totalMin = h * 60 + m;
+  const reste = totalMin % 15;
+  if(reste === 0) return { arrondie: timeStr, changed: false };
+  const arrMin = totalMin + (15 - reste);
+  const nh = Math.floor(arrMin / 60) % 24;
+  const nm = arrMin % 60;
+  return {
+    arrondie: String(nh).padStart(2,'0') + ':' + String(nm).padStart(2,'0'),
+    changed: true
+  };
+}
+
+function onDebutChange(id, value) {
+  const item = state.currentDay.interventions.find(i => i.id === id);
+  if(!item) return;
+  item.heureDebut = value;
+  checkMinuit(id);
+  checkTerminer();
+}
+
+function onFinChange(id, value) {
+  const item = state.currentDay.interventions.find(i => i.id === id);
+  if(!item) return;
+  item.heureFin_raw = value;
+  const { arrondie, changed } = arrondirQuartHeure(value);
+  item.heureFin = arrondie;
+  item.arrondi = changed;
+  // Mettre à jour l'input avec la valeur arrondie
+  const finEl = document.getElementById('fin_' + id);
+  if(finEl && changed) finEl.value = arrondie;
+  checkMinuit(id);
+  checkTerminer();
+  // Rafraichir badges
+  refreshBadges(id);
+}
+
+function checkMinuit(id) {
+  const item = state.currentDay.interventions.find(i => i.id === id);
+  if(!item) return;
+  const isAstreinte = item.mission === 'Astreinte';
+  const ref = isAstreinte ? (item.heureAppel || item.heureArrivee) : item.heureDebut;
+  if(ref && item.heureFin) {
+    const [hr, mr] = ref.split(':').map(Number);
+    const [hf, mf] = item.heureFin.split(':').map(Number);
+    item.finLendemain = (hf*60+mf) < (hr*60+mr);
+  } else { item.finLendemain = false; }
+}
+
+function refreshBadges(id) {
+  const item = state.currentDay.interventions.find(i => i.id === id);
+  if(!item) return;
+  const card = document.getElementById('card_' + id);
+  if(!card) return;
+  card.querySelectorAll('.fin-lendemain, .arrondi-badge').forEach(b => b.remove());
+  const finEl = document.getElementById('fin_' + id);
+  if(finEl) {
+    const wrap = finEl.parentElement;
+    if(item.finLendemain) {
+      const b = document.createElement('span');
+      b.className = 'fin-lendemain';
+      b.innerHTML = '⚠ Fin le lendemain (J+1)';
+      wrap.appendChild(b);
+    }
+    if(item.arrondi) {
+      const b = document.createElement('span');
+      b.className = 'arrondi-badge';
+      b.innerHTML = '⏱ Arrondi → ' + item.heureFin;
+      wrap.appendChild(b);
+    }
+  }
+}
+
+function setContrat(id, val, btn) {
+  const item = state.currentDay.interventions.find(i => i.id === id);
+  if(!item) return;
+  item.contrat = val;
+  const card = document.getElementById('card_' + id);
+  card.querySelectorAll('.seg-contrat').forEach(b => b.classList.remove('sel-contrat','sel-hc'));
+  btn.classList.add(val === 'CONTRAT' ? 'sel-contrat' : 'sel-hc');
+  checkTerminer();
+}
+
+function setCardMission(id, mission) {
+  const item = state.currentDay.interventions.find(i => i.id === id);
+  if(!item) return;
+  item.mission = mission;
+  // Réinitialiser les champs spécifiques à l'ancien mode
+  item.heureAppel = '';
+  item.heureArrivee = '';
+  item.heureDebut = '';
+  item.heureFin = '';
+  item.heureFin_raw = '';
+  item.finLendemain = false;
+  item.arrondi = false;
+  // Re-render la carte
+  const existing = document.getElementById('card_' + id);
+  if(existing) existing.remove();
+  const list = document.getElementById('interventions_list');
+  const idx = state.currentDay.interventions.findIndex(i => i.id === id);
+  // Reconstruire toutes les cartes pour maintenir l'ordre
+  const ids = state.currentDay.interventions.map(i => i.id);
+  list.innerHTML = '';
+  ids.forEach(i => renderCard(i));
+}
+
+function updateField(id, field, value) {
+  const item = state.currentDay.interventions.find(i => i.id === id);
+  if(item) item[field] = value;
+}
+
+function deleteCard(id) {
+  if(state.currentDay.interventions.length <= 1) return;
+  state.currentDay.interventions = state.currentDay.interventions.filter(i => i.id !== id);
+  const el = document.getElementById('card_' + id);
+  if(el) {
+    el.style.cssText = 'opacity:0;transform:scale(0.97);transition:all .18s ease;';
+    setTimeout(() => {
+      el.remove();
+      document.querySelectorAll('.intervention-card').forEach((c,i) => {
+        const n = c.querySelector('.card-num');
+        if(n) n.textContent = 'INTERVENTION N°' + (i+1);
+      });
+      checkTerminer();
+    }, 200);
+  }
+}
+
+function checkTerminer() {
+  if(!state.currentDay) return;
+  const ok = state.currentDay.interventions.every(i => {
+    const isAstreinte = i.mission === 'Astreinte';
+    if(!i.site) return false;
+    if(!i.contrat) return false;
+    if(!i.heureFin) return false;
+    if(!isAstreinte && !i.heureDebut) return false;
+    return true;
+  });
+  document.getElementById('btn_terminer').disabled = !ok;
+}
+
+function triggerMic(id) {
+  showToast('Appuyez sur l\'icône micro de votre clavier');
+  const card = document.getElementById('card_' + id);
+  if(card) { const ta = card.querySelector('textarea'); if(ta) ta.focus(); }
+}
+
+// ═══════════════════════════════════════════
+// TERMINER LA JOURNÉE → vers récap semaine
+// ═══════════════════════════════════════════
+function terminerJournee() {
+  const btn = document.getElementById('btn_terminer');
+  if(btn.disabled) return;
+  // Supprimer une journée existante au même index si on re-saisit
+  state.semaineDays = state.semaineDays.filter(d => d.jourLabel !== state.currentDay.jourLabel);
+  state.semaineDays.push({ ...state.currentDay });
+  // Trier par jour de semaine
+  state.semaineDays.sort((a,b) => JOURS.indexOf(a.jourLabel) - JOURS.indexOf(b.jourLabel));
+  showToast(state.currentDay.jourLabel + ' enregistré ✓');
+  renderWeek();
+  goTo(3, 4);
+}
+
+// ═══════════════════════════════════════════
+// ENVOYER LA SEMAINE → Google Sheets
+// ═══════════════════════════════════════════
+async function envoyerSemaine() {
+  const btn = document.getElementById('btn_envoyer');
+  if(btn.disabled || state.semaineDays.length === 0) return;
+
+  if(APPS_SCRIPT_URL === 'COLLER_URL_ICI') {
+    showToast('Configure d\'abord l\'URL Apps Script');
+    return;
+  }
+
+  btn.innerHTML = 'Envoi en cours...';
+  btn.disabled = true;
+
+  const payload = {
+    technicien: state.tech,
+    binome: state.binome || 'Seul',
+    semaine: state.semaine,
+    nbJours: state.semaineDays.length,
+    heureSoumission: new Date().toLocaleString('fr-FR'),
+    jours: state.semaineDays.map(day => ({
+      jour: day.jourLabel,
+      date: day.date,
+      mission: day.mission,
+      interventions: day.interventions.map((inv, idx) => ({
+        numero: idx + 1,
+        site: inv.site,
+        client: inv.client,
+        contrat: inv.contrat,
+        heureDebut: inv.heureDebut || '',
+        heureFin: inv.heureFin,
+        finLendemain: inv.finLendemain ? 'OUI' : 'NON',
+        heureAppel: inv.heureAppel || '',
+        heureArrivee: inv.heureArrivee || '',
+        description: inv.description || ''
+      }))
+    }))
+  };
+
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const totalInterventions = state.semaineDays.reduce((acc, d) => acc + d.interventions.length, 0);
+    document.getElementById('confirm_summary').innerHTML =
+      '<div class="confirm-row"><span class="confirm-key">Technicien</span><span class="confirm-val">' + payload.technicien + '</span></div>' +
+      (payload.binome !== 'Seul' ? '<div class="confirm-row"><span class="confirm-key">Binôme</span><span class="confirm-val">' + payload.binome + '</span></div>' : '') +
+      '<div class="confirm-row"><span class="confirm-key">Semaine du</span><span class="confirm-val">' + payload.semaine + '</span></div>' +
+      '<div class="confirm-row"><span class="confirm-key">Jours saisis</span><span class="confirm-val">' + payload.nbJours + ' jour(s)</span></div>' +
+      '<div class="confirm-row"><span class="confirm-key">Interventions</span><span class="confirm-val">' + totalInterventions + ' site(s)</span></div>' +
+      '<div class="confirm-row"><span class="confirm-key">Envoyé à</span><span class="confirm-val">' + payload.heureSoumission + '</span></div>';
+    goTo(4, 5);
+  } catch(err) {
+    btn.innerHTML = '▶ ENVOYER MA SEMAINE';
+    btn.disabled = false;
+    showToast('Erreur réseau — vérifie ta connexion');
+  }
+}
+
+// ═══════════════════════════════════════════
+// RESTART
+// ═══════════════════════════════════════════
+function restart() {
+  state = { tech:'', binome:'', semaine:'', mission:'Normale', semaineDays:[], currentDay:null, currentDayIndex:-1 };
+  counter = 0;
+  document.getElementById('sel_tech').value = '';
+  document.getElementById('sel_binome').value = '';
+  document.getElementById('btn_config_ok').disabled = true;
+  // Remove mission toggle if present
+  const mt = document.getElementById('mission_toggle_bar');
+  if(mt) mt.remove();
+  goTo(5, 1);
+}
+
+// ═══════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
